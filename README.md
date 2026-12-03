@@ -9,6 +9,17 @@ frames. Node B acts as a distance sensor and publishes on `0x120`. Node A acts
 as a simulated motor, replies on `0x220`, and selects RUN or STOP from the
 received distance. Node C is the attacker.
 
+## CAN bus and Parrot
+
+Controller Area Network (CAN) is a serial broadcast bus used by electronic
+control units to exchange short messages. Frames identify the type of data, but
+not the node that sent them, so a compromised node can impersonate another ECU.
+
+[Parrot, by Tsvika Dagan and Avishai Wool](https://85c6e2e3-099c-4499-b7e5-046bb17abf53.filesusr.com/ugd/5dd4a3_b1dbdba0bd594f629e6ec6954369d064.pdf),
+is a software-only anti-spoofing defense. When an ECU detects another node using
+one of its identifiers, it sends defensive frames designed to collide with the
+attacker and raise its error counter until it enters BUS-OFF.
+
 ## Repository contents
 
 The repository contains five independent firmware scenarios:
