@@ -47,36 +47,88 @@ Protocol.h      shared application protocol
 
 ### `attack`
 
-Basic spoofing without Parrot. C sends valid `0x120` SENSOR frames with a false
-distance of 10 cm. A cannot distinguish C from B, accepts the value, and enters
-STOP.
+This is the unprotected spoofing scenario. C creates a syntactically valid
+`0x120` SENSOR frame with a false distance of 10 cm. Because Classical CAN
+identifies the message but does not authenticate its sender, A cannot
+distinguish this frame from one produced by B. A therefore accepts it and
+enters STOP. A later legitimate sample from B can change the motor state again.
+
+![Unprotected CAN spoofing flow](docs/diagrams/spoofing.svg)
+
+*C impersonates B successfully because the receiver only sees the CAN
+identifier and payload.*
 
 ### `defense`
 
-Parrot is enabled in B. When B sees another node using `0x120`, it sends
-zero-filled Dmessages. Repeated collisions and retransmissions increase C's
-Transmit Error Counter until C reaches BUS-OFF. The first spoofed frame may
-still be accepted because Parrot reacts after observing it.
+Parrot is enabled only in B, the legitimate owner of `0x120`. When B receives a
+frame carrying its own identifier, it interprets it as a possible
+impersonation and sends zero-filled defensive messages, called Dmessages. A
+conventional attacker retransmits after each collision, so the resulting error
+sequence raises C's Transmit Error Counter (TEC) until the MCP2515 enters
+BUS-OFF and disconnects itself from the bus.
+
+The defense is reactive: B must observe the suspicious frame before responding.
+For this reason, the first forged distance can reach A, but the following
+attempts eventually disable C and normal B-to-A communication can resume.
+
+![Parrot defensive flow](docs/diagrams/parrot-defense.svg)
+
+*The first spoof may pass; the defensive collision and retransmission sequence
+then drives the attacker toward BUS-OFF.*
 
 ### `attack-DoS-zeros`
 
-C copies Parrot's all-zero Dmessage. Identical frames do not create the bit
-difference required by Parrot, so C's TEC stays low. The repeated zero frames
-keep A in its fail-safe STOP state and can saturate the bus and receive buffers.
+C copies the all-zero payload used by Parrot and repeatedly sends it with
+identifier `0x120` and DLC 8. When B replies with the same Dmessage, both nodes
+place the same bits on the bus. There is therefore no payload disagreement to
+create the collision on which the original defense relies, and C's TEC remains
+low instead of progressing toward BUS-OFF.
+
+These frames are valid at CAN level but invalid for the application protocol.
+A logs `ZERO_DATA`, remains in its fail-safe STOP state, and may report receive
+buffer overflows when the traffic becomes too intense. The result is a denial
+of service rather than a believable false sensor measurement.
+
+![Zero-payload denial-of-service flow](docs/diagrams/zero-dos.svg)
+
+*Matching zero payloads avoid the intended Parrot collision while repeated
+traffic prevents normal operation.*
 
 ### `attack-one-shot-reset`
 
-C enables MCP2515 One-Shot mode so a failed spoof is not automatically retried.
-It also resets the controller before TEC reaches the BUS-OFF threshold. The
-reset clears the error counters, restores One-Shot mode, and allows C to resume
-intermittent spoofing.
+C enables the MCP2515 One-Shot mode, so each failed spoof is attempted only once
+instead of being retransmitted automatically. This prevents the rapid
+retransmission cascade that normally makes Parrot increase the attacker's TEC.
+C also monitors its error state and reinitializes the controller before the
+counter reaches the BUS-OFF threshold.
+
+After the reset, the firmware restores the 500 kbit/s configuration and
+One-Shot mode, then resumes the attack. This produces short interruptions rather
+than permanent isolation: C repeatedly returns to the error-active state and
+continues injecting false 10 cm samples.
+
+![One-Shot and controller-reset bypass](docs/diagrams/one-shot-reset.svg)
+
+*One-Shot removes the retry snowball, while controller reinitialization clears
+the accumulated error state before BUS-OFF.*
 
 ### `attack-bait-and-strike`
 
-C first sends a valid spoof to activate Parrot. After detecting B's defensive
-pulse, C answers with a volley of zero frames using a smaller DLC. The DLC-bit
-disagreement raises B's TEC and repeatedly forces the protected sensor into
-BUS-OFF.
+This attack turns Parrot's reaction against the protected node. C first sends a
+valid spoofed measurement as bait. When C detects B's all-zero defensive pulse,
+it immediately starts the strike: a short volley of zero frames using the same
+identifier but DLC 7 instead of B's DLC 8.
+
+The disagreement in the DLC field makes B detect errors while transmitting its
+defensive frames. Repeating the bait-and-strike cycle increases B's TEC and can
+force the legitimate sensor into BUS-OFF, leaving short recovery windows in
+which C remains able to spoof. Unlike the two previous bypasses, this scenario
+actively redirects the error-confinement mechanism against the defender.
+
+![Bait-and-Strike flow](docs/diagrams/bait-and-strike.svg)
+
+*C deliberately triggers Parrot and then uses a DLC mismatch to make the
+defender accumulate transmit errors.*
 
 ## Flashing the firmware
 

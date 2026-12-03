@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+  <rect width="1200" height="620" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-normal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#147d8c"/>
+    </marker>
+    <marker id="arrow-attack" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#c94b40"/>
+    </marker>
+    <marker id="arrow-defense" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#d58a17"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="28" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#15324a">Bait-and-Strike attack</text>
+  <text x="1160" y="28" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#5b6f80">Experiment 4.6</text>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g>
+      <rect x="28" y="44" width="184" height="68" rx="12" fill="#f4f7f9" stroke="#15324a" stroke-width="2"/>
+      <text x="120" y="72" text-anchor="middle" font-size="22" font-weight="700" fill="#15324a">A</text>
+      <text x="120" y="96" text-anchor="middle" font-size="16" fill="#5b6f80">motor</text>
+      <line x1="120" y1="112" x2="120" y2="550" stroke="#cbd5df" stroke-width="2" stroke-dasharray="8 8"/>
+    </g>
+    <g>
+      <rect x="308" y="44" width="184" height="68" rx="12" fill="#f4f7f9" stroke="#15324a" stroke-width="2"/>
+      <text x="400" y="72" text-anchor="middle" font-size="22" font-weight="700" fill="#15324a">CAN bus</text>
+      <text x="400" y="96" text-anchor="middle" font-size="16" fill="#5b6f80">500 kbit/s</text>
+      <line x1="400" y1="112" x2="400" y2="550" stroke="#cbd5df" stroke-width="2" stroke-dasharray="8 8"/>
+    </g>
+    <g>
+      <rect x="588" y="44" width="184" height="68" rx="12" fill="#f4f7f9" stroke="#15324a" stroke-width="2"/>
+      <text x="680" y="72" text-anchor="middle" font-size="22" font-weight="700" fill="#15324a">B</text>
+      <text x="680" y="96" text-anchor="middle" font-size="16" fill="#5b6f80">sensor / Parrot</text>
+      <line x1="680" y1="112" x2="680" y2="550" stroke="#cbd5df" stroke-width="2" stroke-dasharray="8 8"/>
+    </g>
+    <g>
+      <rect x="868" y="44" width="184" height="68" rx="12" fill="#f4f7f9" stroke="#15324a" stroke-width="2"/>
+      <text x="960" y="72" text-anchor="middle" font-size="22" font-weight="700" fill="#15324a">C</text>
+      <text x="960" y="96" text-anchor="middle" font-size="16" fill="#5b6f80">attacker</text>
+      <line x1="960" y1="112" x2="960" y2="550" stroke="#cbd5df" stroke-width="2" stroke-dasharray="8 8"/>
+    </g>
+
+    <text x="40" y="142" font-size="16" font-weight="700" fill="#5b6f80">1. BAIT</text>
+    <line x1="960" y1="165" x2="415" y2="165" stroke="#c94b40" stroke-width="3" marker-end="url(#arrow-attack)"/>
+    <text x="680" y="152" text-anchor="middle" font-size="18" font-weight="600" fill="#c94b40">valid spoofed 0x120 frame, cm=10</text>
+    <line x1="400" y1="215" x2="665" y2="215" stroke="#c94b40" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#arrow-attack)"/>
+    <text x="540" y="202" text-anchor="middle" font-size="18" font-weight="600" fill="#c94b40">B detects its own identifier</text>
+    <line x1="680" y1="265" x2="415" y2="265" stroke="#d58a17" stroke-width="3" marker-end="url(#arrow-defense)"/>
+    <text x="540" y="252" text-anchor="middle" font-size="18" font-weight="600" fill="#d58a17">Parrot starts zero Dmessages</text>
+    <line x1="400" y1="310" x2="945" y2="310" stroke="#d58a17" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#arrow-defense)"/>
+    <text x="680" y="297" text-anchor="middle" font-size="18" font-weight="600" fill="#d58a17">C recognises the defensive pulse</text>
+
+    <text x="40" y="355" font-size="16" font-weight="700" fill="#5b6f80">2. STRIKE</text>
+    <line x1="960" y1="380" x2="415" y2="380" stroke="#c94b40" stroke-width="3" marker-end="url(#arrow-attack)"/>
+    <text x="680" y="367" text-anchor="middle" font-size="18" font-weight="600" fill="#c94b40">volley of zero frames, DLC=7</text>
+    <line x1="680" y1="425" x2="415" y2="425" stroke="#d58a17" stroke-width="3" marker-end="url(#arrow-defense)"/>
+    <text x="540" y="412" text-anchor="middle" font-size="18" font-weight="600" fill="#d58a17">Parrot Dmessage, DLC=8</text>
+
+    <rect x="250" y="452" width="700" height="52" rx="10" fill="#ffffff" stroke="#c94b40" stroke-width="2"/>
+    <text x="600" y="475" text-anchor="middle" font-size="17" font-weight="600" fill="#c94b40">
+      <tspan x="600" dy="0">DLC disagreement corrupts B's transmission;</tspan>
+      <tspan x="600" dy="21">repeated transmit errors increase B's TEC</tspan>
+    </text>
+    <rect x="535" y="515" width="290" height="42" rx="10" fill="#ffffff" stroke="#c94b40" stroke-width="2"/>
+    <text x="680" y="542" text-anchor="middle" font-size="18" font-weight="700" fill="#c94b40">B reaches BUS-OFF</text>
+
+    <line x1="40" y1="575" x2="1160" y2="575" stroke="#cbd5df" stroke-width="1"/>
+    <text x="70" y="605" font-size="15" font-weight="600" fill="#147d8c">Teal: normal traffic</text>
+    <text x="350" y="605" font-size="15" font-weight="600" fill="#c94b40">Red: attacker traffic</text>
+    <text x="625" y="605" font-size="15" font-weight="600" fill="#d58a17">Amber: Parrot reaction</text>
+    <text x="1130" y="605" text-anchor="end" font-size="15" fill="#5b6f80">All nodes share the same bus</text>
+  </g>
+</svg>
