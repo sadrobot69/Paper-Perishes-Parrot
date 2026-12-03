@@ -1,5 +1,5 @@
 // ============================================================
-// taunt-counterattack/C.ino — Node C, minimal taunt loop:
+// attack-bait-and-strike/C.ino — Node C, minimal bait-and-strike loop:
 //   1. PROBE: while the real sensor is publishing, bait it
 //      every BAIT_PERIOD_MS with ONE valid-looking fake frame
 //      (cm = 10).  A healthy bus is NEVER quiet, so there is no
